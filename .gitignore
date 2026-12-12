@@ -1,8 +1,9 @@
+# Never commit secrets or anything a fresh copy can rebuild.
 .env
 .venv/
+models/
 __pycache__/
-*.pyc
+*.egg-info/
 .pytest_cache/
 .ruff_cache/
-models/
-*.egg-info/
+.hypothesis/

@@ -4,12 +4,10 @@ PREDICTIONS = Counter(
     "predictions",
     "Number of predictions served",
 )
-
 LATENCY = Histogram(
     "prediction_latency_seconds",
     "Time taken to answer a prediction request",
 )
-
 INPUTS = Histogram(
     "prediction_input",
     "Input values received (here: price in euros)",

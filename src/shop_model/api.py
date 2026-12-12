@@ -5,13 +5,13 @@ import joblib
 import pandas as pd
 from dotenv import load_dotenv
 from fastapi import FastAPI, Response
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
 
 from shop_model.config import load_config
 from shop_model.features import add_vat
 from shop_model.logging_setup import setup_logging
 from shop_model.db import save_prediction
-from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from shop_model.metrics import INPUTS, LATENCY, PREDICTIONS
 
 load_dotenv()
@@ -31,10 +31,10 @@ class Item(BaseModel):
     price: float
 
 
-# This endpoint checks whether our API is running.
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @app.get("/metrics")
 def metrics():
@@ -44,27 +44,11 @@ def metrics():
 @app.post("/predict")
 def predict(item: Item):
     with LATENCY.time():
-        df = add_vat(
-            pd.DataFrame({"price": [item.price]}),
-            config["vat_rate"]
-        )
-
-        probability = float(
-            model.predict_proba(df[["price"]])[0][1]
-        )
-
-        logger.info(
-            "price=%.2f probability=%.3f",
-            item.price,
-            probability
-        )
-
+        df = add_vat(pd.DataFrame({"price": [item.price]}), config["vat_rate"])
+        probability = float(model.predict_proba(df[["price"]])[0][1])
+        logger.info("price=%.2f probability=%.3f", item.price, probability)
         save_prediction(item.price, probability, MODEL_VERSION)
-
     PREDICTIONS.inc()
     INPUTS.observe(item.price)
+    return {"price": item.price, "probability_sold": round(probability, 3)}
 
-    return {
-        "price": item.price,
-        "probability_sold": round(probability, 3)
-    }
