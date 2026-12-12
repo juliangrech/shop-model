@@ -108,3 +108,12 @@ Compare the gate with the random split of Stage 7: `make gate GATE_SPLIT=random`
 The gate's metric and threshold live in `config/config.yaml` (`gate_metric`, `gate_threshold`), next to the holdout's start date and SHA-256 fingerprint. Never edit `data/holdout.csv`: the gate refuses to run if its fingerprint changes.
 
 Start the whole stack with the version from `pyproject.toml`: `make up`.
+
+## Continuous integration (Session 5, Stage 13)
+
+`.github/workflows/ci.yml` runs `make ci` on every push and pull request. On a push to `main`, once every check has passed, the same run publishes the image it just built to GitHub's container registry, as `ghcr.io/<owner>/shop-model:<version>` and `:<version>-<commit>`.
+
+- Require the `ci` check before merging (repository settings, branch protection), so a failing gate blocks the merge.
+- The version lives only in `pyproject.toml`. To release, change it there; the image tag and `MODEL_VERSION` follow.
+- No GitHub Actions? Run the same workflow locally with `act -j ci` and keep its log.
+- GitLab users: `.gitlab-ci.yml` runs the same `make` targets.
