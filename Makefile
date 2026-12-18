@@ -12,7 +12,7 @@ SOURCE ?=
 LABELS := $(if $(SOURCE),--label org.opencontainers.image.source=$(SOURCE))
 GATE_SPLIT ?= holdout
 
-.PHONY: install lint test validate gate build publish up version ci
+.PHONY: install lint test validate gate build publish up version ci train register
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -39,6 +39,13 @@ publish:
 
 up:
 	MODEL_VERSION=$(VERSION) docker compose up -d --build
+
+# Session 6: train and track a run, then register it only if it passed the gate.
+train:
+	shop-train
+
+register: train
+	shop-registry register
 
 version:
 	@echo $(VERSION)

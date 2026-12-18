@@ -117,3 +117,19 @@ Start the whole stack with the version from `pyproject.toml`: `make up`.
 - The version lives only in `pyproject.toml`. To release, change it there; the image tag and `MODEL_VERSION` follow.
 - No GitHub Actions? Run the same workflow locally with `act -j ci` and keep its log.
 - GitLab users: `.gitlab-ci.yml` runs the same `make` targets.
+
+## Tracking and the registry (Session 6, Stage 14)
+
+MLflow runs as one more service, on port 5000, with its records in Postgres and its files in the `mlflow-artifacts` volume.
+
+```
+docker compose up -d db mlflow     # add --profile monitoring for Prometheus and Grafana
+make train                         # train, score the frozen holdout, record the run
+make register                      # train, then register that run: only if it passed the gate, from committed code
+shop-registry alias champion 2     # point the champion alias at version 2
+shop-registry show                 # versions, gate metric and aliases
+```
+
+Each run records the seed, VAT rate, training window, every holdout metric, the git commit, and the SHA-256 of the data and the holdout. `MLFLOW_TRACKING_URI` in `.env` says where runs go.
+
+On an existing database volume, create MLflow's database once: `docker compose exec db createdb -U shop mlflow`.
