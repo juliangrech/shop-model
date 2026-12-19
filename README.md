@@ -133,3 +133,17 @@ shop-registry show                 # versions, gate metric and aliases
 Each run records the seed, VAT rate, training window, every holdout metric, the git commit, and the SHA-256 of the data and the holdout. `MLFLOW_TRACKING_URI` in `.env` says where runs go.
 
 On an existing database volume, create MLflow's database once: `docker compose exec db createdb -U shop mlflow`.
+
+## Serving from the registry (Session 6, Stage 15)
+
+The image holds code only. At start-up the API loads `models:/shop_model@champion` and records which version it serves.
+
+- `/health`: the process is alive.
+- `/ready`: a model is loaded; answers 503 until then, with `model_version` once ready.
+- Each stored prediction records the model version, for example `shop_model/2`.
+
+Roll back by moving the alias and restarting the API: `make champion V=1`. No rebuild.
+
+To work without the registry on your own machine, outside compose, set `MODEL_URI=models/model.joblib` (written by `shop-train`) and run uvicorn directly. The image holds no model file, so inside compose the API always needs the registry.
+
+The model card is in `docs/model_card.md`; attach it to a version with `shop-registry card 2 docs/model_card.md`.
