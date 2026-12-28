@@ -147,3 +147,17 @@ Roll back by moving the alias and restarting the API: `make champion V=1`. No re
 To work without the registry on your own machine, outside compose, set `MODEL_URI=models/model.joblib` (written by `shop-train`) and run uvicorn directly. The image holds no model file, so inside compose the API always needs the registry.
 
 The model card is in `docs/model_card.md`; attach it to a version with `shop-registry card 2 docs/model_card.md`.
+
+## The knowledge layer
+
+The knowledge layer is stored in the `kg/` directory and
+is versioned independently from the application.
+
+Changes to the knowledge files are reviewed through pull
+requests. Automated CI tests verify that the knowledge
+conforms to its schema and that the competency questions
+return their expected answers.
+
+Once the changes have been reviewed, committed and tested,
+a knowledge release can be created using `make kg-release`.
+The release is identified by an annotated Git tag.
