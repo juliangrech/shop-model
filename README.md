@@ -161,3 +161,20 @@ return their expected answers.
 Once the changes have been reviewed, committed and tested,
 a knowledge release can be created using `make kg-release`.
 The release is identified by an annotated Git tag.
+
+## The knowledge graph
+
+The knowledge layer is represented as an RDF graph and
+queried using SPARQL.
+
+The graph can be rebuilt using `make kg-clean` followed
+by `make kg-load`. The command `make kg-ask` executes
+the competency questions.
+
+The `make kg-check` command verifies that repeated
+loading does not introduce duplicates and that all
+competency questions return their expected answers.
+
+Previous knowledge releases can be restored using their
+Git tags, followed by `make kg-check` to rebuild and
+verify the graph fingerprint.
